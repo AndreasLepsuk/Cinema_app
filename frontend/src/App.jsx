@@ -1,10 +1,10 @@
-import { useState } from 'react'
-import './App.css'
+import {Routes, Route} from "react-router-dom";
+import LandingPage from "./pages/Landing-page";
+import MovieDetails from "./pages/Movie-details";
+import TicketPurchase from "./pages/Ticket-purchase";
 import Header from './components/Header'
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
     <>
       <Header>
