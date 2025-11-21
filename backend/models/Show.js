@@ -1,4 +1,4 @@
-const mongoose = require("mognoose");
+const mongoose = require("mongoose");
 
 const showSchema = new mongoose.Schema({
     movie: {type: mongoose.Schema.Types.ObjectId, ref: "Movie", required: true},
