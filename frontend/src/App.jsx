@@ -9,9 +9,9 @@ function App() {
     <>
       <Header>
         <Routes>
-          <Route path="/" element={} />
-          <Route path="/" element={} />
-          <Route path="/" element={} />
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/movie/:id" element={<MovieDetails />} />
+          <Route path="/buy/:showsId" element={<TicketPurchase />} />
         </Routes>
       </Header>
     </>
