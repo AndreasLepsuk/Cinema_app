@@ -9,7 +9,7 @@ const Cinema = require("../models/Cinema");
 router.get('/', async (req, res) => {
     try {
         const {showId, ticketTypeId, quantity = 1, email} = req.body;
-        if (!showingId || !ticketTypeId || email) return res.status(400).json({error: "Missing data"});
+        if (!showId || !ticketTypeId || !email) return res.status(400).json({error: "Missing data"});
 
         const show = await Show.findById(showId).populate("movie").populate("cinema");
         const ticketType = await TicketType.findById(ticketTypeId);
