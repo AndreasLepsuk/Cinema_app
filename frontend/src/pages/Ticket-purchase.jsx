@@ -1,36 +1,46 @@
 import { useState, useEffect } from "react";
 import {useParams, useNavigate} from "react-router-dom"
-import axios from "axios";
 import API from "../api";
 
 export default function TicketPurchase() {
-    const {showsId} = useParams();
+    const {showId} = useParams();
+    const navigate = useNavigate();
     const [shows, setShows] = useState(null)
     const [ticketTypes, setTicketTypes] = useState([])
     const [email, setEmail] = useState("");
     const [selected, setSelected] = useState({});
 
     useEffect(() => {
-        axios.get(`${API}/shows/${showsId}`)
+        API.get(`/shows/${showId}`)
             .then(res => setShows(res.data))
-            .ctach(err => console.log(err));
+            .catch(err => console.log(err));
 
-        axios.get(`${API}/tickettypes`)
+        API.get("/tickettypes")
             .then(res => setTicketTypes(res.data))
             .catch(err => console.log(err));
-    }, [showsId]);
+    }, [showId]);
 
     const updateAmount = (id, amount) => {
         setSelected(prev => ({...prev, [id]: amount}));
     };
 
     const handlePurchase = () => {
-        axios.post(`${API}/purchase`, {
-            showsId,
+        API.post(`/purchase`, {
+            showId,
             email,
             tickets: selected
-        }).then(() => alert("Tickets purchased!"));
+        }).then(
+            navigate(`/tickets?email=${encodeURIComponent(email)}`)
+        );
     };
+
+    const totalAmount = ticketTypes.reduce((sum ,t) => {
+        const quantity = selected[t._id] || 0;
+        if (quantity <= 0) return sum;
+
+        const priceIncVat = t.priceExVat + t.priceExVat * (t.vatPercent / 100);
+        return sum + quantity * priceIncVat;
+    }, 0);
 
     if (!shows) return <p>Loading...</p>
 
@@ -39,17 +49,27 @@ export default function TicketPurchase() {
             <h2>Buy Tickets</h2>
             <p><strong>Movie:</strong>{shows.movie.title}</p>
             <p><strong>Cinema:</strong>{shows.cinema.name}</p>
-            <p><strong>Start Time:</strong>{new Date(shows.startTime).toLocaleDateString()}</p>
+            <p><strong>Start Time:</strong>{new Date(shows.startTime).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        })};
+            </p>
 
             <h3>Select Tickets</h3>
             <div className="ticket-list">
                 {ticketTypes.map(t => (
                     <div key={t._id} className="ticket-row">
-                        <span>{t.name} - €{t.totalWithVat.toFixed(2)}</span>
+                        <span>{t.name} - €{(t.priceExVat + t.priceExVat * (t.vatPercent / 100)).toFixed(2)}</span>
                         <span>{t.description}</span>
                         <input type="number" min="0" value={selected[t._id] || 0} onChange={e => updateAmount(t._id, Number(e.target.value))} />
                     </div>
                 ))}
+            </div>
+            <h3>Order Summary</h3>
+            <div>
+                {totalAmount > 0 && (
+                    <h3>Total: €{totalAmount.toFixed(2)}</h3>
+                )}
             </div>
 
             <h3>Email</h3>

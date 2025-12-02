@@ -4,7 +4,7 @@ const Movie = require("../models/Movie");
 
 router.get('/', async (req, res) => {
     try {
-        const movies = (await Movie.find()).toSorted({createdAt: -1}).limit(20);
+        const movies = await Movie.find().sort({ createdAt: -1 }).limit(20);
         res.json(movies);
     } catch (err) {
         res.status(500).json({error: err.message});

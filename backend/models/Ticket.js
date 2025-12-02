@@ -1,4 +1,4 @@
-const mongoose = require("mognoose");
+const mongoose = require("mongoose");
 
 const ticketSchema = new mongoose.Schema({
     show: {type: mongoose.Schema.Types.ObjectId, ref: "Show"},
@@ -12,6 +12,7 @@ const ticketSchema = new mongoose.Schema({
         startTime: Date,
         priceExVat: Number,
         vatPercent: Number,
+        totalWithVat: Number,
         ticketTypeName: String,
     }
 });

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import MovieCard from "../components/Movie-card";
 import API from "../api";
 
@@ -7,7 +6,7 @@ export default function LandingPage() {
     const [movies, setMovies] = useState([]);
 
     useEffect(() => {
-        axios.get(`${API}/movies`)
+        API.get("/movies")
             .then(res => setMovies(res.data))
             .catch(err => console.error(err));
     }, []);

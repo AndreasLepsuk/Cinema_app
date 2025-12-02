@@ -52,14 +52,17 @@ async function seed() {
     const cinemas = await Cinema.insertMany([
         {
             name: "Apollo Solaris Tallinn",
+            city: "Tallinn",
             address: "Estonia pst 9, 10143 Tallinn, Estonia"
         },
         {
             name: "Apollo Mustamäe Tallinn",
+            city: "Tallinn",
             address: "A. H. Tammsaare tee 104a, 12918 Tallinn, Estonia"
         },
         {
             name: "Apollo Tartu",
+            city: "Tartu",
             address: "Ringtee 75, 50105 Tartu, Estonia"
         }
     ]);

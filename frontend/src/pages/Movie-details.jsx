@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import {useParams} from "react-router-dom";
-import axios from "axios";
 import API from "../api";
 import Timetable from "../components/Timetable";
 
@@ -11,18 +10,18 @@ export default function MovieDetails() {
     const [filter, setFilter] = useState("all");
 
     useEffect(() => {
-        axios.get(`${API}/movies/${id}`)
+        API.get(`/movies/${id}`)
             .then(res => setMovie(res.data))
             .catch(err => console.log(err));
 
-        axios.get(`${API}/shows/movie/${id}`)
+        API.get(`/shows/movie/${id}`)
             .then(res => setShows(res.data))
             .catch(err => console.log(err));
     }, [id]);
 
     if (!movie) return <p>Loading...</p>
 
-    filter === "all"
+    const filteredShows = filter === "all"
         ? shows
         : shows.filter(s => s.cinema.city === filter);
 
@@ -34,8 +33,8 @@ export default function MovieDetails() {
                     <h2>{movie.title}</h2>
                     <p>{movie.ageRestriction}</p>
                     <p><strong>Director:</strong>{movie.director}</p>
-                    <p><strong>Actors:</strong>{movie.actors.join(", ")}</p>
-                    <p><strong>Genre:</strong>{movie.genre.join(", ")}</p>
+                    <p><strong>Actors:</strong>{movie.actors?.join(", ")}</p>
+                    <p><strong>Genre:</strong>{movie.genre?.join(", ")}</p>
                     <p><strong>Length:</strong>{movie.lengthMinutes} min</p>
                 </div>
             </div>
@@ -46,10 +45,10 @@ export default function MovieDetails() {
             <h3>Showtimes</h3>
             <select value={filter} onChange={e => setFilter(e.target.value)} className="dropdown">
                 <option value="all">All cities</option>
-                <option value="all">Tallinn</option>
-                <option value="all">Tartu</option>
+                <option value="Tallinn">Tallinn</option>
+                <option value="Tartu">Tartu</option>
             </select>
-            <Timetable />
+            <Timetable shows={filteredShows}/>
         </div>
     )
 }

@@ -6,50 +6,64 @@ const Show = require("../models/Show");
 const Movie = require("../models/Movie");
 const Cinema = require("../models/Cinema");
 
-router.get('/', async (req, res) => {
+router.post('/purchase', async (req, res) => {
     try {
-        const {showId, ticketTypeId, quantity = 1, email} = req.body;
-        if (!showId || !ticketTypeId || !email) return res.status(400).json({error: "Missing data"});
+        const { showId, tickets, email } = req.body;
+        if (!showId || !tickets || !email) return res.status(400).json({ error: "Missing data" });
 
         const show = await Show.findById(showId).populate("movie").populate("cinema");
+        if (!show) return res.status(404).json({ error: "Show not found" });
+
+        const summaries = [];
+
+        for (const [ticketTypeId, quantity] of Object.entries(tickets)) {
+            if (quantity <= 0) continue;
+
         const ticketType = await TicketType.findById(ticketTypeId);
-        if (!show || !ticketType) return res.status(404).json({error: "Show or Ticket type not found"});
+        if (!ticketType) continue;
 
-        const ticket = new Ticket({
-            show: show._id,
-            ticketType: ticketType._id,
-            quantity,
-            email,
-            snapshot: {
-                movieTitle: show.movie.title,
-                cinemaName: show.cinema.name,
-                startTime: show.startTime,
-                priceExVat: ticketType.priceExVat,
-                vatPercent: ticketType.vatPercent,
-                ticketTypeName: ticketType.name,
-            }
-        });
+        const priceExVatPerTicket = ticketType.priceExVat;
+        const vatAmountPerTicket = priceExVatPerTicket * (ticketType.vatPercent / 100);
+        const totalWithVatPerTicket = priceExVatPerTicket + vatAmountPerTicket;
 
-        await ticket.save();
+        for (let i = 0; i < quantity; i++) {
+            const ticket = new Ticket({
+                show: show._id,
+                ticketType: ticketType._id,
+                quantity: 1,
+                email,
+                snapShot: {
+                    movieTitle: show.movie.title,
+                    cinemaName: show.cinema.name,
+                    startTime: show.startTime,
+                    priceExVat: priceExVatPerTicket,
+                    vatPercent: ticketType.vatPercent,
+                    totalWithVat: totalWithVatPerTicket,
+                    ticketTypeName: ticketType.name,
+                }
+            });
 
-        const priceExVatTotal = ticketType.priceExVat * quantity;
-        const vatAmount = priceExVatTotal * (ticketType.vatPercent / 100);
-        const totalWithVat = priceExVatTotal + vatAmount;
+            await ticket.save();
+        }
 
-        res.json({success: true, ticketId: ticket._id, summary: {
-            movieTitle: ticket.snapshot.movieTitle,
-            cinemaName: ticket.snapshot.cinemaName,
-            startTime: ticket.snapshot.startTime,
-            ticketType: ticket.snapshot.TicketTypeName,
+        const priceExVatTotal = priceExVatPerTicket * quantity;
+        const totalWithVat = totalWithVatPerTicket * quantity;
+
+        summaries.push({
+            ticketType: ticketType.name,
             quantity,
             priceExVatTotal,
-            vatPercent,
-            totalWithVat,
-        }});
+            vatPercent: ticketType.vatPercent,
+            totalWithVat
+        });
+        }
+
+        res.json({ success: true, tickets: summaries });
+
     } catch (err) {
         console.error(err);
-        res.status(500).json({error: err.message});
+        res.status(500).json({ error: err.message });
     }
-})
+});
 
 module.exports = router;
